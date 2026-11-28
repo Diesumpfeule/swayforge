@@ -61,6 +61,14 @@ gaming, IT tools, keyboard-driven use and **frequent resets**.
     <td><img src="docs/img/catppuccin-mocha_win11.png" alt="Modern 11"><br><sub><b>Catppuccin Mocha</b> · Modern 11 · centered taskbar</sub></td>
     <td><img src="docs/img/tokyo-night_touch.png" alt="Touch"><br><sub><b>Tokyo Night</b> · Touch · big tap targets + on-screen keyboard</sub></td>
   </tr>
+  <tr>
+    <td><img src="docs/img/metalheart-blood_metalheart.jpg" alt="Metalheart Blood"><br><sub><b>Metalheart Blood</b> · Metalheart · chrome heart, chrome + blood red</sub></td>
+    <td><img src="docs/img/metalheart-mono_metalheart.jpg" alt="Metalheart Mono"><br><sub><b>Metalheart Mono</b> · Metalheart · chrome, black &amp; white</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/metalheart-green_metalheart.jpg" alt="Metalheart Green"><br><sub><b>Metalheart Green</b> · Metalheart · chrome + Type O green</sub></td>
+    <td><img src="docs/img/metalheart-blood_metalheart_launcher.jpg" alt="Metalheart launcher"><br><sub><b>Metalheart Blood</b> · the launcher with its chrome title strip</sub></td>
+  </tr>
 </table>
 
 <sub>Rendered from the real generated configs (bar, colours, fastfetch art, fonts).</sub>
