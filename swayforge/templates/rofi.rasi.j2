@@ -255,7 +255,8 @@ textbox-head {
     padding: 7px 14px;
     content: "◢◤  SYS://LAUNCH  ▸  METALHEART";
     text-color: {{ c.crust }};
-    background-image: linear-gradient(to bottom, {{ chi }}, #ffffff 12%, {{ c.text }} 36%, {{ bead }} 50%, {{ mix(c.text, c.crust, 0.55) }} 53%, {{ c.text }} 74%, {{ clo }});
+    /* rofi takes no stop positions: evenly spaced, the dark horizon line sits in the middle */
+    background-image: linear-gradient(to bottom, #ffffff, {{ chi }}, {{ c.text }}, {{ bead }}, {{ mix(c.text, c.crust, 0.55) }}, {{ c.text }}, {{ chi }}, {{ clo }});
 }
 textbox-sub {
     expand: false;

@@ -19,6 +19,28 @@ def balanced(text: str) -> bool:
     return depth == 0
 
 
+def rofi_gradients_ok(text: str) -> str | None:
+    """Rofi's linear-gradient takes a direction and plain colours – no stop positions ("#fff 12%" breaks rofi)."""
+    i = 0
+    while (i := text.find("linear-gradient(", i)) >= 0:
+        j, depth, args, cur = i + len("linear-gradient("), 1, [], ""
+        while depth:
+            ch = text[j]
+            depth += (ch == "(") - (ch == ")")
+            if depth and ch == "," and depth == 1:
+                args.append(cur.strip())
+                cur = ""
+            elif depth:
+                cur += ch
+            j += 1
+        args.append(cur.strip())
+        for a in args[1:]:
+            if " " in re.sub(r"\([^)]*\)", "", a):
+                return f"colour with a position in rofi: {a!r}"
+        i = j
+    return None
+
+
 class RenderMatrix(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -32,6 +54,8 @@ class RenderMatrix(unittest.TestCase):
         res = self.render.render_all(s, si=sysinfo(**si))
         self.assertEqual(res.errors, [], f"{theme}/{layout}")
         cfg = self.home / ".config"
+        problem = rofi_gradients_ok((cfg / "rofi/themes/swayforge.rasi").read_text())
+        self.assertIsNone(problem, f"{theme}/{layout}: {problem}")
         for f in ("waybar/swayforge.css", "rofi/themes/swayforge.rasi", "gtk-3.0/swayforge.css"):
             t = (cfg / f).read_text()
             self.assertTrue(balanced(t), f"unbalanced braces in {f} ({theme}/{layout}/{ui})")
