@@ -51,7 +51,7 @@ DEFAULTS: dict[str, Any] = {
         "fx_dim_inactive": 0.0,       # SwayFX only, 0.0–0.5
     },
     "bar": {
-        "layout": "modern",           # modern | glass | solid | win98 | winxp | dread | win7 | win11 | touch | wired | cathedral | minimal | sidebar
+        "layout": "modern",           # modern | glass | solid | win98 | winxp | dread | win7 | win11 | touch | wired | cathedral | metalheart | minimal | sidebar
         "height": 34,
         "window_title": True,
         "taskmanager": True,          # button: btop in a terminal

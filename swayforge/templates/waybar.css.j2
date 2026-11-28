@@ -16,7 +16,7 @@ tooltip {
 }
 tooltip label { color: {{ c.text }}; }
 
-{% set mods = "#workspaces, #mode, #window, #clock, #cpu, #memory, #temperature, #custom-gpu, #network, #pulseaudio, #bluetooth, #battery, #backlight, #idle_inhibitor, #mpris, #tray, #custom-power, #custom-taskmanager, #custom-gamemode, #custom-osk, #custom-orn-l, #custom-orn-r, #custom-orn-c1, #custom-orn-c2" %}
+{% set mods = "#workspaces, #mode, #window, #clock, #cpu, #memory, #temperature, #custom-gpu, #network, #pulseaudio, #bluetooth, #battery, #backlight, #idle_inhibitor, #mpris, #tray, #custom-power, #custom-taskmanager, #custom-gamemode, #custom-osk, #custom-orn-l, #custom-orn-r, #custom-orn-c1, #custom-orn-c2, #custom-mh-l, #custom-mh-r, #custom-mh-hex, #custom-mh-c2" %}
 {% set raised = bv.hi ~ " " ~ bv.lo ~ " " ~ bv.lo ~ " " ~ bv.hi %}
 {% set sunken = bv.lo ~ " " ~ bv.hi ~ " " ~ bv.hi ~ " " ~ bv.lo %}
 
@@ -360,6 +360,81 @@ window#waybar {
 #custom-orn-c1, #custom-orn-c2 { padding: 0 4px; }
 #custom-power:hover { color: {{ c.text }}; text-shadow: 0 0 6px {{ c.accent }}; }
 
+{% elif layout == "metalheart" %}
+/* ── Metalheart: a gunmetal strip on a glowing accent rule; chrome plates (badge, clock, power key) with a
+      specular band and a dark horizon line; HUD readouts with a lit edge; a hex ticker. Depthcore, 2001. ── */
+{% set chi = mix(c.text, "#ffffff", 0.6) %}
+{% set chr = c.text %}
+{% set bead = mix(c.text, c.base, 0.5) %}
+{% set clo = mix(c.text, c.crust, 0.72) %}
+{% set rr = [s.look.radius, 3] | min %}
+{% set plate = "linear-gradient(to bottom, " ~ chi ~ " 0%, #ffffff 12%, " ~ chr ~ " 34%, " ~ bead ~ " 49%, " ~ mix(c.text, c.crust, 0.55) ~ " 52%, " ~ chr ~ " 72%, " ~ chi ~ " 90%, " ~ clo ~ " 100%)" %}
+window#waybar {
+    background: linear-gradient(to bottom, {{ ua(c.surface, 0.97) }}, {{ ua(c.mantle, 0.97) }} 60%, {{ ua(c.crust, 0.97) }});
+    border-top: 1px solid {{ rgba(chi, 0.30) }};
+    border-bottom: 2px solid {{ c.accent }};
+    box-shadow: 0 2px 12px {{ rgba(c.accent, 0.50) }};
+    color: {{ c.text }};
+}
+tooltip { background: {{ c.crust }}; border: 1px solid {{ c.accent }}; border-radius: {{ rr }}px; box-shadow: 0 0 10px {{ rgba(c.accent, 0.4) }}; }
+{{ mods }} {
+    margin: 5px 2px;
+    padding: 0 11px;
+    color: {{ c.text }};
+    background: linear-gradient(to bottom, {{ rgba(c.surface2, 0.95) }}, {{ rgba(c.base, 0.95) }});
+    border: 1px solid {{ c.crust }};
+    border-top-color: {{ rgba(chi, 0.28) }};
+    border-left: 2px solid {{ rgba(c.accent, 0.85) }};
+    border-radius: {{ rr }}px;
+    box-shadow: inset 0 1px {{ rgba("#ffffff", 0.06) }}, inset 0 -7px 7px -6px {{ rgba(c.accent, 0.40) }};
+}
+.modules-left > widget:first-child > * { margin-left: 6px; }
+.modules-right > widget:last-child > * { margin-right: 6px; }
+/* chrome plates */
+#custom-mh-l, #clock, #custom-power {
+    color: {{ c.crust }};
+    font-weight: bold;
+    background: {{ plate }};
+    border: 1px solid {{ c.crust }};
+    border-top-color: #ffffff;
+    box-shadow: inset 0 1px {{ rgba("#ffffff", 0.75) }}, 0 0 6px {{ rgba(c.accent, 0.35) }};
+    text-shadow: 0 1px {{ rgba("#ffffff", 0.55) }};
+}
+#custom-mh-l { letter-spacing: 2px; padding: 0 12px; }
+#clock { padding: 0 16px; letter-spacing: 1px; }
+#custom-power { padding: 0 12px; }
+#custom-power:hover { color: {{ on(c.red, "#ffffff") }}; background: linear-gradient(to bottom, {{ mix(c.red, "#ffffff", 0.35) }}, {{ c.red }} 48%, {{ mix(c.red, c.crust, 0.45) }}); box-shadow: 0 0 10px {{ rgba(c.red, 0.7) }}; }
+/* workspaces: gunmetal keys; the focused one lit from inside */
+#workspaces { padding: 0; margin: 5px 3px; background: transparent; border: none; box-shadow: none; }
+#workspaces button {
+    min-width: 24px;
+    margin: 0 2px; padding: 0 6px;
+    color: {{ c.subtext }};
+    background: linear-gradient(to bottom, {{ c.surface2 }}, {{ c.base }});
+    border: 1px solid {{ c.crust }};
+    border-top-color: {{ rgba(chi, 0.25) }};
+    border-radius: {{ rr }}px;
+    box-shadow: inset 0 1px {{ rgba("#ffffff", 0.05) }};
+}
+#workspaces button:hover { color: {{ c.text }}; border-color: {{ rgba(c.accent, 0.7) }}; }
+#workspaces button.focused {
+    color: {{ on(c.accent, "#ffffff") }};
+    background: linear-gradient(to bottom, {{ mix(c.accent, "#ffffff", 0.4) }}, {{ c.accent }} 46%, {{ mix(c.accent, c.crust, 0.35) }} 54%, {{ mix(c.accent, c.crust, 0.15) }});
+    border-color: {{ mix(c.accent, c.crust, 0.5) }};
+    border-top-color: {{ mix(c.accent, "#ffffff", 0.65) }};
+    box-shadow: 0 0 9px {{ rgba(c.accent, 0.75) }}, inset 0 1px {{ rgba("#ffffff", 0.5) }};
+}
+#workspaces button.urgent { color: {{ on(c.yellow, c.crust) }}; background: repeating-linear-gradient(135deg, {{ c.yellow }} 0px, {{ c.yellow }} 5px, {{ c.crust }} 5px, {{ c.crust }} 10px); }
+window#waybar #mode { color: {{ c.yellow }}; border-left-color: {{ c.yellow }}; background: {{ rgba(c.yellow, 0.14) }}; }
+#window { background: transparent; border: none; box-shadow: none; color: {{ c.subtext }}; padding-left: 6px; }
+/* ornaments */
+#custom-mh-hex { color: {{ c.text }}; letter-spacing: 1px; border-left-color: {{ c.accent2 }}; }
+#custom-mh-c2 { letter-spacing: 1px; border-left-color: {{ c.green }}; }
+#custom-mh-r { letter-spacing: 1px; border-left: 1px solid {{ c.crust }}; }
+#cpu, #memory, #temperature, #custom-gpu, #network, #pulseaudio, #bluetooth, #battery, #backlight, #mpris, #idle_inhibitor, #custom-taskmanager, #custom-gamemode { color: {{ c.text }}; }
+#battery.critical:not(.charging), #temperature.critical { color: {{ c.red }}; border-left-color: {{ c.red }}; background: {{ rgba(c.red, 0.22) }}; box-shadow: 0 0 8px {{ rgba(c.red, 0.6) }}; }
+#tray { padding: 0 8px; }
+
 {% elif layout == "sidebar" %}
 /* ── Sidebar ────────────────────────────────────────────────────── */
 window#waybar {
@@ -373,7 +448,7 @@ window#waybar {
 {% endif %}
 
 /* ── Shared ─────────────────────────────────────────────────────── */
-{% if layout not in ("win98", "winxp", "dread", "cathedral", "win11", "touch") %}
+{% if layout not in ("win98", "winxp", "dread", "cathedral", "metalheart", "win11", "touch") %}
 #workspaces button {
     color: {{ c.subtext }};
     background: transparent;
@@ -396,7 +471,7 @@ window#waybar {
 #mode { background: {{ c.yellow }}; color: {{ on(c.yellow, c.crust) }}; }
 #window { color: {{ c.subtext }}; }
 window#waybar.empty #window { background: transparent; border-color: transparent; }
-{% if layout not in ("win98", "winxp", "dread", "win7", "win11", "touch", "wired", "cathedral") %}
+{% if layout not in ("win98", "winxp", "dread", "win7", "win11", "touch", "wired", "cathedral", "metalheart") %}
 #clock { color: {{ c.accent }}; font-weight: bold; }
 #cpu { color: {{ c.blue }}; }
 #memory { color: {{ c.magenta }}; }

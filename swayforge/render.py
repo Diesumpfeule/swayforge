@@ -287,8 +287,12 @@ def waybar_config(ctx: Ctx) -> dict:
     text_only = mine["text_mode"] == "text" if mine else lay == "wired"
     icons_only = mine["text_mode"] == "icons" if mine else lay == "sidebar"
 
+    metal = lay == "metalheart" and not mine
+
     def f(icon: str, value: str, word: str = "") -> str:
         """Module format depending on the layout."""
+        if metal and word:      # HUD readout: a tiny spaced-out label, then the value
+            return f"<span size='small' color='{ctx.c['subtext']}' letter_spacing='1100'>{word.upper()}</span> {value}"
         if text_only:
             return f"[{word} {value}]".replace("[ ", "[") if word else f"[{value}]"
         if icons_only:
@@ -338,6 +342,8 @@ def waybar_config(ctx: Ctx) -> dict:
         center, right = ["clock"], status + ["custom/power"]
         if lay == "cathedral":
             left, center, right = ["custom/orn-l"] + left, ["custom/orn-c1", "clock", "custom/orn-c2"], right + ["custom/orn-r"]
+        elif lay == "metalheart":
+            left, center, right = ["custom/mh-l"] + left, ["custom/mh-hex", "clock", "custom/mh-c2"], right + ["custom/mh-r"]
 
     clock_fmt = "  ".join(x for x in (b["date_format"], b["clock_format"]) if x)
     cathedral = lay == "cathedral"
@@ -347,6 +353,9 @@ def waybar_config(ctx: Ctx) -> dict:
                  "format-alt": f"{orn}  {{:%A · %d %B %Y}}  {orn}"}
         orn_mods = {"custom/orn-l": "☩ ❦ †", "custom/orn-r": "† ❦ ☩",
                     "custom/orn-c1": "⚜ ✧ ⚜ ❧", "custom/orn-c2": "❧ ⚜ ✧ ⚜"}
+    elif metal:
+        tag = f"<span size='small' color='{ctx.c['crust']}' letter_spacing='1100'>T+</span>"
+        clock = {"format": f"{tag} {{:{b['clock_format']}}}", "format-alt": f"{tag} {{:{clock_fmt}}}"}
     elif text_only:
         clock = {"format": "[{:%H:%M:%S}]", "interval": 1, "format-alt": f"[{{:{clock_fmt}}}]"}
     elif icons_only:
@@ -378,10 +387,12 @@ def waybar_config(ctx: Ctx) -> dict:
              "format": "{name}" if not text_only else "[{name}]"} | (
             {"format": "{icon}", "format-icons": {str(i): r for i, r in enumerate(
                 ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]) if i} | {"default": "†"}}
-            if lay == "cathedral" else {}),
+            if lay == "cathedral" else
+            {"format": "{icon}", "format-icons": {str(i): f"{i:02d}" for i in range(1, 11)} | {"default": "◇"}}
+            if metal else {}),
         "sway/mode": {"format": "{}" if not text_only else "<{}>"},
         "sway/window": {"max-length": 50, "icon": False,
-                        "format": "{}" if not text_only else ":: {}"},
+                        "format": "▸ {}" if metal else "{}" if not text_only else ":: {}"},
         "clock": clock,
         "cpu": {"format": f(I["cpu"], "{usage}%", "cpu"), "interval": 3, "on-click": btop_cmd(s)},
         "memory": {"format": f(I["mem"], "{percentage}%", "mem"), "interval": 5, "on-click": btop_cmd(s),
@@ -440,11 +451,20 @@ def waybar_config(ctx: Ctx) -> dict:
     if cathedral:
         for k, v in orn_mods.items():
             cfg[k] = {"format": f"<span color='{ctx.c['accent']}'>{v}</span>", "tooltip": False}
+    if metal:
+        a, dim = ctx.c["accent"], ctx.c["subtext"]
+        cfg["custom/mh-l"] = {"format": "◢◤ MH-01", "tooltip-format": "Metalheart · node 01 · depthcore 2001"}
+        # a hex code ticking over every two seconds – pure decoration, costs nothing
+        cfg["custom/mh-hex"] = {"exec": "sh -c 'while :; do printf \"0x%04X\\n\" $(shuf -i 0-65535 -n 1); sleep 2; done'",
+                                "format": f"<span color='{a}'>⟦</span> {{}} <span color='{a}'>⟧</span>", "tooltip": False}
+        cfg["custom/mh-c2"] = {"format": f"<span color='{ctx.c['green']}'>●</span> <span color='{dim}'>ONLINE</span>",
+                               "tooltip": False}
+        cfg["custom/mh-r"] = {"format": f"<span color='{dim}'>▮▯▮▮▯▮▯▮ 2001</span>", "tooltip": False}
     if position == "left":
         cfg["width"] = max(44, b["height"] + 10)
     else:
         cfg["height"] = (max(b["height"], 56) if lay == "touch"
-                         else b["height"] + {"win7": 6, "winxp": 2, "win11": 10}.get(lay, 0))
+                         else b["height"] + {"win7": 6, "winxp": 2, "win11": 10, "metalheart": 6}.get(lay, 0))
     if si.gpu_busy:
         cfg["custom/gpu"] = {"exec": f"cat {si.gpu_busy}", "interval": 3, "on-click": btop_cmd(s),
                              "format": f(I["gpu"], "{}%", "gpu"), "tooltip-format": "GPU load"}
@@ -539,7 +559,7 @@ def custom_css(ctx: "Ctx") -> str:
         out.append(f"{mods} {{ background: {rgba(c['base'], mine['opacity'] * ui)}; }}")
         if r >= 0:
             out.append(f"{mods} {{ border-radius: {r}px; }}")
-    elif mine["base"] in ("solid", "sidebar", "dread", "wired", "cathedral"):
+    elif mine["base"] in ("solid", "sidebar", "dread", "wired", "cathedral", "metalheart"):
         out.append(f"window#waybar {{ background: {rgba(c['base'], mine['opacity'] * ui)}; }}")
     if not islands and r >= 0 and mine["margin"]:
         out.append(f"window#waybar {{ border-radius: {r}px; }}")

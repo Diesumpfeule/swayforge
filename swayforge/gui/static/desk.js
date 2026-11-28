@@ -128,6 +128,16 @@ const Desk = (() => {
         wrap.innerHTML = `<span><span style="color:${c.accent}">[1]</span> 2 3 4</span><span style="flex:1"></span><span>[cpu 09%]</span><span>[vol 40]</span><span style="color:${c.text}">[20:14:07]</span><span style="color:${c.accent}">[shutdown]</span>`;
         return wrap;
       }
+      case "metalheart": {
+        const chrome = `linear-gradient(to bottom,${mix(c.text, "#ffffff", .6)},#ffffff 12%,${c.text} 34%,${mix(c.text, c.base, .5)} 49%,${mix(c.text, c.crust, .55)} 52%,${c.text} 72%,${mix(c.text, c.crust, .72)})`;
+        const plate = x => `<span style="padding:3px 7px;border-radius:2px;border:1px solid ${c.crust};border-top-color:#fff;background:${chrome};color:${c.crust};font-weight:800">${x}</span>`;
+        const hud = (k, v) => `<span style="padding:3px 6px;border-radius:2px;border:1px solid ${c.crust};border-left:2px solid ${c.accent};background:linear-gradient(to bottom,${c.surface2},${c.base})"><span style="font-size:6px;color:${c.subtext};letter-spacing:1px">${k}</span> ${v}</span>`;
+        wrap.style.cssText += `top:0;height:24px;display:flex;align-items:center;gap:3px;padding:0 5px;background:linear-gradient(to bottom,${c.surface},${c.mantle} 60%,${c.crust});opacity:${ui};border-bottom:2px solid ${c.accent};box-shadow:0 2px 8px ${rgba(c.accent, .5)}`;
+        wrap.innerHTML = plate("◢◤ MH-01") + ["01", "02", "03", "04"].map((n, i) => `<span style="padding:3px 4px;border-radius:2px;border:1px solid ${c.crust};${i ? `background:linear-gradient(to bottom,${c.surface2},${c.base});color:${c.subtext}` : `background:linear-gradient(to bottom,${mix(c.accent, "#ffffff", .4)},${c.accent} 46%,${mix(c.accent, c.crust, .35)});color:${on(c.accent, "#ffffff", c)};box-shadow:0 0 6px ${rgba(c.accent, .7)}`}">${n}</span>`).join("") +
+          `<span style="flex:1"></span>${hud("", `<span style="color:${c.accent}">⟦</span> 0x4F2A <span style="color:${c.accent}">⟧</span>`)}${plate("T+ 20:14")}${hud("", `<span style="color:${c.green}">●</span> ONLINE`)}<span style="flex:1"></span>` +
+          `${hud("CPU", "9%")}${hud("VOL", "40%")}${plate("⏻")}`;
+        return wrap;
+      }
       case "cathedral": {
         wrap.style.cssText += `top:0;height:24px;display:flex;align-items:center;gap:12px;padding:0 10px;font-family:"DejaVu Serif",serif;background:linear-gradient(to bottom,${c.surface},${c.crust});opacity:${ui};border-bottom:4px double ${c.accent}`;
         wrap.innerHTML = ROMAN.slice(0, 4).map((n, i) => `<span style="color:${i ? c.subtext : c.accent}">${n}</span>`).join("") +
@@ -149,7 +159,7 @@ const Desk = (() => {
     const H = Math.max(14, Math.round(cl.height * sc * 1.15)), m = Math.round(cl.margin * sc * 1.3), R = cl.radius >= 0 ? cl.radius * sc * 1.6 : o.radius;
     const look = cl.base, islands = ["modern", "glass", "minimal"].includes(look);
     const fs = Math.max(6, 9 + cl.font_size * .6), pad = Math.max(2, cl.padding * .5);
-    const face = { win98: bv.face, winxp: "#245edb", win7: rgba(c.base, .55), win11: rgba(c.base, .85), touch: rgba(c.base, .92), dread: c.crust, wired: c.crust, cathedral: c.mantle }[look] || rgba(c.base, cl.opacity * o.ui);
+    const face = { win98: bv.face, winxp: "#245edb", win7: rgba(c.base, .55), win11: rgba(c.base, .85), touch: rgba(c.base, .92), dread: c.crust, wired: c.crust, cathedral: c.mantle, metalheart: c.mantle }[look] || rgba(c.base, cl.opacity * o.ui);
     const fg = look === "winxp" ? "#ffffff" : look === "win98" ? on(bv.face, c.text, c) : c.text;
     const wrap = el("div", `position:absolute;display:flex;${vert ? "flex-direction:column;" : ""}justify-content:space-between;align-items:center;font:600 ${fs}px/1 ${o.font};color:${fg};` +
       (vert ? `top:${m}px;bottom:${m}px;${cl.position}:${m}px;width:${H}px;padding:6px 0;` : `left:${m}px;right:${m}px;${cl.position}:${m}px;height:${H}px;padding:0 ${4 + (islands ? o.gapsOuter : 0)}px;`) +
@@ -182,7 +192,7 @@ const Desk = (() => {
     const a = { top: g, bottom: g, left: g, right: g };
     if (o.custom) { const cl = o.custom, sz = Math.round(Math.max(14, cl.height / 3 * 1.15) + cl.margin / 3 * 1.3 + 4); a[cl.position] += sz; return a; }
     if (["modern", "glass", "minimal"].includes(lay)) a.top += 30;
-    else if (lay === "solid" || lay === "dread" || lay === "cathedral") a.top += 26;
+    else if (lay === "solid" || lay === "dread" || lay === "cathedral" || lay === "metalheart") a.top += 26;
     else if (lay === "wired") a.top += 22;
     else if (lay === "sidebar") a.left += 28;
     else if (lay === "touch") a.bottom += 36;
@@ -193,7 +203,7 @@ const Desk = (() => {
 
   // ── windows ─────────────────────────────────────────────────────────
   function frame(lay, c, o, title, focused) {
-    const bv = bevel(c), R = (["win98", "dread", "wired", "cathedral"].includes(lay) ? 0 : o.radius);
+    const bv = bevel(c), R = (["win98", "dread", "wired", "cathedral"].includes(lay) ? 0 : lay === "metalheart" ? Math.min(o.radius, 3) : o.radius);
     const w = el("div", `position:absolute;overflow:hidden;display:flex;flex-direction:column;border-radius:${R}px;box-shadow:${o.shadows ? `0 6px 18px ${rgba("#000000", .45)}` : "none"}`);
     let bar = null;
     if (lay === "win98") {
@@ -238,12 +248,12 @@ const Desk = (() => {
 
   function notification(lay, c, o) {
     const pos = ["win98", "winxp", "win7", "win11", "touch"].includes(lay) ? "bottom:36px" : "top:34px";
-    const bg = lay === "winxp" ? "#ffffe1" : lay === "win98" ? bevel(c).face : (lay === "wired" || lay === "dread") ? c.crust : c.base;
+    const bg = lay === "winxp" ? "#ffffe1" : lay === "win98" ? bevel(c).face : (lay === "wired" || lay === "dread" || lay === "metalheart") ? c.crust : c.base;
     const fg = lay === "winxp" ? "#000000" : c.text;
     const R = ["win98", "dread", "wired", "cathedral"].includes(lay) ? 0 : o.radius;
     const n = el("div", `position:absolute;right:${10 + o.gapsOuter}px;${pos};width:150px;padding:6px 8px;border-radius:${R}px;font:8px/1.35 ${o.font};color:${fg};
       background:${rgba(bg, (lay === "winxp" ? 1 : .93) * o.ui)};border:${lay === "cathedral" ? "3px double" : "1px solid"} ${lay === "winxp" ? "#000" : c.accent}`);
-    const pre = lay === "wired" ? "// " : lay === "dread" ? `<span style="color:${c.accent}">▌</span> ` : "";
+    const pre = lay === "wired" ? "// " : lay === "dread" ? `<span style="color:${c.accent}">▌</span> ` : lay === "metalheart" ? `<span style="color:${c.accent}">◢◤</span> ` : "";
     n.innerHTML = `<b>${pre}Theme applied</b><div style="color:${lay === "winxp" ? "#333" : c.subtext}">Every app follows the new look.</div>`;
     return n;
   }

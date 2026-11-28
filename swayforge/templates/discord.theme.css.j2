@@ -190,6 +190,13 @@ nav[class*="guilds_"] *, [class*="sidebar_"] [class*="name_"] { color: {{ on(c.a
 [class*="sidebar_"], [class*="panels_"] { border-right: 2px solid {{ mix(c.orange, c.crust, 0.4) }} !important; }
 [class*="selected_"] { box-shadow: inset 3px 0 0 {{ c.red }}, 0 0 10px {{ rgba(c.red, 0.3) }} !important; }
 [class*="channelTextArea"] { border: 1px solid {{ c.surface2 }} !important; box-shadow: inset 0 0 12px {{ rgba("#000000", 0.6) }}; }
+{% elif layout == "metalheart" %}
+/* metalheart: hard 3px corners, a lit accent edge on the selection, chrome hairlines */
+* { border-radius: 3px !important; }
+section[class*="title_"] { border-bottom: 2px solid {{ c.accent }} !important; box-shadow: 0 2px 10px {{ rgba(c.accent, 0.3) }} !important; }
+[class*="sidebar_"] { border-right: 1px solid {{ rgba(mix(c.text, "#ffffff", 0.6), 0.25) }} !important; }
+[class*="selected_"] { box-shadow: inset 2px 0 0 {{ c.accent }}, 0 0 10px {{ rgba(c.accent, 0.25) }} !important; }
+[class*="channelTextArea"] { border: 1px solid {{ c.surface2 }} !important; border-left: 2px solid {{ c.accent }} !important; }
 {% elif layout == "cathedral" %}
 /* gothic: serif headings, crimson double rules */
 h1, h2, h3, section[class*="title_"] [class*="title_"] { font-family: "DejaVu Serif", serif !important; letter-spacing: 0.04em; }

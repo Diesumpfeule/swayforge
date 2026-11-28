@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Fedora Sway</b> · AMD · keyboard-first · 23 themes × 13 layouts · 97 apps · reset-friendly
+  <b>Fedora Sway</b> · AMD · keyboard-first · 26 themes × 14 layouts · 97 apps · reset-friendly
 </p>
 
 > ⚠ **Proof of concept, written by Claude (AI) – no warranty, use at your own risk.** See [Disclaimer](#disclaimer).
@@ -22,7 +22,7 @@ gaming, IT tools, keyboard-driven use and **frequent resets**.
 - **System sounds** – generated sound packs (gothic church bells, classic bleeps, glass chimes …),
   off by default.
 - **Tiling only** by default – no floating windows, no tabs or stacking; workspaces do the rest.
-- **23 colour themes × 13 layouts** (incl. *Modern 11* and a *Touch* layout with on-screen keyboard) – every theme recolours Sway, Waybar, Rofi, kitty/Alacritty,
+- **26 colour themes × 14 layouts** (incl. *Modern 11* and a *Touch* layout with on-screen keyboard) – every theme recolours Sway, Waybar, Rofi, kitty/Alacritty,
   Spaceship, fastfetch, GTK apps, Discord (Vesktop/Vencord/BetterDiscord theme), mako, swaylock, btop, cava, MangoHud, the boot screen and the
   login screen. One Nerd Font everywhere.
 - **Your tweaks always win** – every generated file has a companion file that belongs to you.
@@ -195,6 +195,7 @@ with a random key) in a GTK window (`python3-gobject` + `webkitgtk6.0`, installe
 | **Noir** / **Noir Blue** | pure black and white – no colour at all (Noir) or with a blue accent (Noir Blue), rounded corners · Glass islands layout · inspired by the look of [43PR's dotfiles](https://github.com/43PR/dotfiles) (MIT; colours and the idea only, no code or images taken) |
 | **Hollow Fog** / **Blood Ward** | survival-horror mood: fog-grey and rust, or black and oxblood · Dread layout · foggy dead-tree wallpaper with a lone street lamp |
 | **Wired** | full-on hacker: black, red, static, network nodes · Wired layout |
+| **Metalheart Blood** / **Mono** / **Green** | Y2K "Metalheart" / depthcore chrome (after the 2001 design book): gunmetal and chrome with blood red, pure black & white, or Type O green · Metalheart layout · a riveted chrome heart with cables and clamps in a chrome ring, ball bearings, liquid chrome ribbons, Frutiger-Aero bubbles, HUD rings, radar, scope and a hex dump · chrome-heart ASCII motif |
 | **Requiem** | gothic cathedral: black, bone white, crimson, a touch of deep green · Cathedral layout · plain dark wallpaper – drop your own into the wallpaper folder |
 
 Retro themes bring their own style (square corners, retro font, layout). Switch to another theme
@@ -229,6 +230,7 @@ theme*, or use `--save "NAME"` on the command line.
 | Minimal | only workspaces, clock, tray, power |
 | Sidebar | vertical icon bar on the left |
 | Cathedral | gothic: stone bar with a crimson double rule, roman-numeral workspaces, ✠ around the clock, framed launcher and notifications |
+| **Metalheart** | Y2K chrome: gunmetal strip on a glowing accent rule, chrome plates with a specular band (badge, clock, power key), HUD readouts with tiny spaced-out labels, two-digit workspace keys lit from inside, a hex code ticking over, a launcher with a chrome title strip and status line, notifications with a node footer, chrome GTK buttons |
 
 Any layout works with any theme. `Super+Shift+B` cycles bar layouts, `Super+Shift+T` cycles themes.
 
@@ -590,7 +592,8 @@ swayforge writes a Discord theme (`swayforge.theme.css`, colours, font and corne
 theme folder of every Vesktop / Vencord / BetterDiscord it finds (the client must have been started once), and switches it
 on in Vesktop/Vencord by itself (BetterDiscord: enable it once under *Settings → Themes*). It follows every theme change
 (Vesktop reloads it live) and the layout too: bevelled buttons and title-bar headers for Classic 98 / Luna XP, a mono
-terminal look for Wired, worn slots for Dread, double rules for Cathedral, hairline glass for Glass.
+terminal look for Wired, worn slots for Dread, double rules for Cathedral, hairline glass for Glass, lit accent edges for
+Metalheart.
 Vesktop is in the app catalog (Apps page). Plain Discord from the official package cannot load themes.
 
 Screen sharing works out of the box: swayforge routes the screen-cast portal to `xdg-desktop-portal-wlr`

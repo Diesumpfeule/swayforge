@@ -60,6 +60,11 @@ LAYOUTS: dict[str, Layout] = {l.id: l for l in [
            "Ornamented top bar: roman-numeral workspaces, crosses around the clock, framed menus", "top",
            "═╡ I  II  III ╞═══════════  ✠ 21:30 ✠  ═══════════╡ ♪ 40  ⇅  ❦ ⏻ ╞═\n"
            "           ¨¨¨                    ˘˘˘˘˘˘˘                           "),
+    Layout("metalheart", "Metalheart (Y2K chrome)",
+           "Gunmetal top bar on a glowing accent rule: chrome plates, HUD readouts with tiny labels, a hex ticker, "
+           "glossy launcher with a chrome title strip – depthcore, 2001", "top",
+           "◢◤ MH-01 ▕01▏▕02▏▕03▏ ▸ kitty      ⟦0x4F2A⟧ ▐T+ 21:30▌ ● ONLINE      CPU 12 │ MEM 40 │ VOL 40 ▐⏻▌\n"
+           "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"),
     Layout("minimal", "Minimal", "Only workspaces, clock, tray and power", "top",
            "                    1  2  3          21:30          ▤  ⏻"),
     Layout("sidebar", "Sidebar", "Vertical icon bar on the left", "left",

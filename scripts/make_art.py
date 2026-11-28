@@ -450,11 +450,46 @@ def m_rosewindow(c: Canvas):
     c.shine(c.ellipse(cx, cy, 1.4, 1.4), 0.4, 1.5)
 
 
+def m_metalheart(c: Canvas):
+    """A chrome heart with a seam, rivets, a glowing core and cables (the Metalheart themes)."""
+    segs = [((1920, 1420), (1700, 1260), (1420, 1080), (1420, 820)), ((1420, 820), (1420, 640), (1560, 520), (1720, 520)),
+            ((1720, 520), (1820, 520), (1890, 580), (1920, 650)), ((1920, 650), (1950, 580), (2020, 520), (2120, 520)),
+            ((2120, 520), (2280, 520), (2420, 640), (2420, 820)), ((2420, 820), (2420, 1080), (2140, 1260), (1920, 1420))]
+    k, x0, y0 = 0.024, c.cols / 2 - 12, 4.0                    # the wallpaper's heart, 1000 px → 24 units
+
+    def u(p):
+        return (x0 + (p[0] - 1420) * k, y0 + (p[1] - 520) * k)
+
+    pts = []
+    for a, b, cc, d in segs:
+        for i in range(24):
+            t = i / 24
+            pts.append(u(tuple((1 - t) ** 3 * a[j] + 3 * (1 - t) ** 2 * t * b[j] + 3 * (1 - t) * t * t * cc[j] + t ** 3 * d[j]
+                               for j in (0, 1))))
+    for cable in ([(1640, 560), (1560, 380), (1440, 120)], [(1800, 540), (1780, 330), (1730, 120)],
+                  [(2060, 540), (2090, 330), (2150, 120)], [(2250, 600), (2360, 420), (2520, 120)]):
+        c.add(c.line([u(p) for p in cable], 1.1), 0.7, round_=0.55)
+    heart = c.poly(pts)
+    c.add(heart, 0.95, z=1.0, round_=6.5)
+    cx = c.cols / 2
+    c.cut(c.line([(cx, u((0, 660))[1]), (cx, u((0, 1400))[1])], 0.35) & heart)            # the seam
+    c.cut(c.line([u((1440, 1020)), u((1920, 1070)), u((2400, 1020))], 0.3) & heart)
+    for x, y in [(1597, 1096), (1507, 954), (1489, 791), (1566, 646), (2274, 646), (2351, 791), (2333, 954), (2243, 1096),
+                 (1718, 1210), (2122, 1210)]:
+        bx, by = u((x, y))
+        c.add(c.ellipse(bx, by, 0.75, 0.75), 1.0, z=7.6, round_=0.5)                     # rivets
+    core = u((1920, 900))
+    c.add(c.ellipse(core[0], core[1], 3.0, 3.0) & ~c.ellipse(core[0], core[1], 2.2, 2.2), 1.0, z=7.8, round_=0.6)
+    c.paint(c.ellipse(core[0], core[1], 2.1, 2.1), 1.0)
+    c.shine(c.ellipse(core[0], core[1], 1.6, 1.6), 0.5, 2.0)
+
+
 MOTIFS = {   # name: (draw, design cols, design rows, output scale)
     "forge": (m_forge, 40, 15, 1.0), "anvil": (m_anvil, 40, 14, 1.0), "bat": (m_bat, 40, 12, 1.0),
     "moon": (m_moon, 38, 15, 1.05), "rose": (m_rose, 30, 20, 1.2), "skull": (m_skull, 34, 14, 1.15),
     "lantern": (m_lantern, 26, 14, 1.4), "crt": (m_crt, 38, 14, 1.0), "terminal": (m_terminal, 38, 13, 1.0),
     "gamepad": (m_gamepad, 40, 14, 1.05), "rosewindow": (m_rosewindow, 36, 16, 1.1), "cyberdeck": (m_cyberdeck, 40, 13, 1.0), "wired": (m_wired, 40, 15, 1.0),
+    "metalheart": (m_metalheart, 40, 14, 1.5),
 }
 
 

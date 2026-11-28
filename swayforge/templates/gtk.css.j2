@@ -101,6 +101,45 @@ headerbar, .titlebar {
 }
 menu, popover contents, .menu { border: 1px solid {{ mix(c.accent, c.crust, 0.5) }}; }
 menuitem:hover, row:selected { background-color: {{ rgba(c.accent, 0.35) }}; }
+{% elif layout == "metalheart" %}
+
+/* Metalheart: chrome buttons with a specular band, gunmetal fields, accent glow on focus */
+{% set chi = mix(c.text, "#ffffff", 0.6) %}
+{% set bead = mix(c.text, c.base, 0.5) %}
+{% set clo = mix(c.text, c.crust, 0.72) %}
+* { border-radius: {{ [s.look.radius, 3] | min }}px; }
+button, .button, combobox button, spinbutton button {
+    border: 1px solid {{ c.crust }};
+    border-top-color: {{ rgba("#ffffff", 0.7) }};
+    background-image: linear-gradient(to bottom, {{ chi }}, {{ c.text }} 38%, {{ bead }} 50%, {{ mix(c.text, c.crust, 0.55) }} 53%, {{ c.text }} 76%, {{ clo }});
+    color: {{ c.crust }};
+    text-shadow: 0 1px {{ rgba("#ffffff", 0.5) }};
+    box-shadow: inset 0 1px {{ rgba("#ffffff", 0.6) }};
+}
+button label, button image { color: {{ c.crust }}; }
+button:hover, .button:hover { box-shadow: inset 0 1px {{ rgba("#ffffff", 0.6) }}, 0 0 6px {{ rgba(c.accent, 0.6) }}; }
+button:active, button:checked, .button:active {
+    background-image: linear-gradient(to bottom, {{ mix(c.accent, "#ffffff", 0.35) }}, {{ c.accent }} 48%, {{ mix(c.accent, c.crust, 0.4) }});
+    color: {{ on(c.accent, "#ffffff") }};
+    text-shadow: none;
+}
+button:active label, button:checked label { color: {{ on(c.accent, "#ffffff") }}; }
+entry, spinbutton, textview, treeview.view {
+    border: 1px solid {{ c.surface2 }};
+    border-left: 2px solid {{ rgba(c.accent, 0.7) }};
+    background-color: {{ c.crust }}; background-image: none; color: {{ c.text }};
+    box-shadow: inset 0 1px 6px {{ rgba("#000000", 0.8) }};
+}
+entry:focus, spinbutton:focus { border-color: {{ c.accent }}; box-shadow: 0 0 6px {{ rgba(c.accent, 0.5) }}; }
+headerbar, .titlebar {
+    background-image: linear-gradient(to bottom, {{ c.surface2 }}, {{ c.mantle }} 60%, {{ c.crust }});
+    border-bottom: 2px solid {{ c.accent }};
+    box-shadow: 0 2px 8px {{ rgba(c.accent, 0.35) }};
+    color: {{ c.text }};
+}
+menu, popover contents, .menu { border: 1px solid {{ c.surface2 }}; border-top: 2px solid {{ c.accent }}; }
+menuitem:hover, row:selected { background-image: linear-gradient(to right, {{ rgba(c.accent, 0.45) }}, {{ rgba(c.accent, 0.05) }}); }
+scale highlight, progressbar progress { background-image: linear-gradient(to bottom, {{ mix(c.accent, "#ffffff", 0.35) }}, {{ c.accent }}); }
 {% elif layout == "win7" %}
 
 /* Glass 7: soft gradients, small radius */
