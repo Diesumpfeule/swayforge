@@ -85,8 +85,9 @@ DEFAULTS: dict[str, Any] = {
         "mouse_accel_profile": "flat",   # flat = no acceleration (gaming)
         "mouse_speed": 0.0,
         "touchpad_tap": True,
-        "touchpad_natural": True,
+        "touchpad_natural": False,    # off = like a mouse wheel (fingers down → page down); on = like a phone
         "touchpad_dwt": True,
+        "touchpad_scroll_v2": True,   # marker: the scroll direction default was changed (see _migrate)
     },
     "display": {
         "allow_tearing": True,        # lower input lag in fullscreen games
@@ -321,6 +322,13 @@ def _migrate(data: dict) -> dict:
     th = data.get("theme", {})
     if th.get("name") == "onyx":                   # Onyx was merged into Noir
         th["name"] = "noir"
+    inp = data.get("input")
+    if isinstance(inp, dict) and "touchpad_scroll_v2" not in inp:
+        # Natural (phone-like) touchpad scrolling used to be the default and felt mirrored on laptops:
+        # once, files from before go to mouse-wheel scrolling. Switch it back on in Input → Touchpad.
+        if inp.get("touchpad_natural") is True:
+            inp["touchpad_natural"] = False
+        inp["touchpad_scroll_v2"] = True
     return data
 
 

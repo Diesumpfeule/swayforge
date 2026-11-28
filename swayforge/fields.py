@@ -161,7 +161,8 @@ FIELDS: dict[str, list[Field | str]] = {
         Field("input.mouse_speed", "Speed", "float", help="-1.0 to 1.0"),
         "Touchpad",
         Field("input.touchpad_tap", "Tap to click", "bool"),
-        Field("input.touchpad_natural", "Natural scrolling", "bool"),
+        Field("input.touchpad_natural", "Natural scrolling", "bool",
+              help="Off: like a mouse wheel – two fingers down, the page goes down. On: like a phone – the page follows your fingers"),
         Field("input.touchpad_dwt", "Disable while typing", "bool"),
     ],
     "shell": [
