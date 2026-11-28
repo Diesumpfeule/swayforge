@@ -256,6 +256,13 @@ label = "Gaming"
   dnf = ["bottles"]
 
   [[group.items]]
+  id = "wine"
+  label = "Wine + Winetricks"
+  desc = "Run Windows programs directly (wine program.exe), 32 and 64 bit; winetricks adds DLLs and fonts"
+  default = false
+  dnf = ["wine", "winetricks"]
+
+  [[group.items]]
   id = "gamescope"
   label = "Gamescope"
   desc = "Micro-compositor for games (upscaling, HDR, fixed resolution)"
@@ -870,6 +877,14 @@ label = "Media"
   desc = "Writer, Calc, Impress"
   default = false
   dnf = ["libreoffice-writer", "libreoffice-calc", "libreoffice-impress", "libreoffice-gtk3"]
+
+  [[group.items]]
+  id = "onlyoffice"
+  label = "ONLYOFFICE"
+  desc = "Office in the Microsoft look – very good with .docx/.xlsx/.pptx [Flatpak] (its own RPM repo broke dnf updates in 2026)"
+  default = false
+  needs = ["flathub"]
+  flatpak = ["org.onlyoffice.desktopeditors"]
 
   [[group.items]]
   id = "gimp"

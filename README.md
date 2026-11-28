@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>Fedora Sway</b> · AMD · keyboard-first · 26 themes × 14 layouts · 97 apps · reset-friendly
+  <b>Fedora Sway</b> · AMD · keyboard-first · 26 themes × 14 layouts · 120 apps · reset-friendly
 </p>
 
 > ⚠ **Proof of concept, written by Claude (AI) – no warranty, use at your own risk.** See [Disclaimer](#disclaimer).
@@ -122,14 +122,14 @@ Everything is optional except the Sway base.
 | Group | Apps |
 |---|---|
 | Desktop | **Sway base**, **Thunar file manager**, **Image & video viewers**, **Terminal tools**, **cava**, SwayFX (effects) |
-| Gaming | **Steam**, **GameMode + MangoHud**, **Protontricks**, **ProtonPlus**, **Prism Launcher**, **Heroic Games Launcher**, **Discord**, Vesktop*, Lutris, Bottles, Gamescope, CoreCtrl, RetroArch, ProtonUp-Qt*, Dolphin, PCSX2*, Ruffle*, Gale (Thunderstore mod manager), Limo* (mod manager for almost any game), OpenRGB |
+| Gaming | **Steam**, **GameMode + MangoHud**, **Protontricks**, **ProtonPlus**, **Prism Launcher**, **Heroic Games Launcher**, **Discord**, Vesktop*, Lutris, Bottles, Wine + Winetricks, Gamescope, CoreCtrl, RetroArch, ProtonUp-Qt*, Dolphin, PCSX2*, Ruffle*, Gale (Thunderstore mod manager), Limo* (mod manager for almost any game), OpenRGB |
 | Free games | 0 A.D., OpenRA*, Battle for Wesnoth, Warzone 2100, Freeciv, OpenTTD, Mindustry*, Luanti*, Veloren*, Xonotic*, SuperTuxKart, DDraceNetwork, Hedgewars, Endless Sky, Cataclysm: DDA, Shattered Pixel Dungeon*, SuperTux, small classics (Neverball, X-Moto, Pingus, Frozen Bubble) |
 | Browser | **Firefox**, Brave, **LibreWolf**, **[wolfforge](https://github.com/Diesumpfeule/wolfforge)** (LibreWolf overhaul), Chromium, Zen Browser* |
 | Dev | **Visual Studio Code**, VSCodium, **Python**, **uv**, Thonny, **Compilers & build tools**, **Podman**, **GitHub CLI + tig**, Node.js, Rust, **tmux**, **Distrobox** |
 | IT & Security | **Network tools**, **Wireshark**, **Virtual machines (KVM)**, Tailscale, Remmina, Password audit tools, **KeePassXC**, **Malware & rootkit scanners**, USBGuard, Pentest basics, Kali container, Ghidra*, WireGuard tools |
 | OSINT | Metadata & lookup (ExifTool, mat2, whois, dig), pipx, Sherlock, Maigret, Holehe, OSINT pack in the Kali container (SpiderFoot, theHarvester, Recon-ng, Metagoofil, Maltego) |
 | VPN & Tor | Proton VPN (official repo), Mullvad VPN (official repo), OpenVPN + WireGuard for NetworkManager, Tor Browser, Tor service + torsocks, Mullvad Browser* |
-| Media | OBS Studio, **VLC**, Kdenlive, Audacity, EasyEffects, LibreOffice, GIMP, Inkscape, Krita, Blender, Spotify*, Obsidian*, Thunderbird, qBittorrent, **yt-dlp**, Syncthing, **7-Zip + unrar** |
+| Media | OBS Studio, **VLC**, Kdenlive, Audacity, EasyEffects, LibreOffice, ONLYOFFICE*, GIMP, Inkscape, Krita, Blender, Spotify*, Obsidian*, Thunderbird, qBittorrent, **yt-dlp**, Syncthing, **7-Zip + unrar** |
 | USB & SD | **balenaEtcher**, **Raspberry Pi Imager**, Fedora Media Writer, **GParted** |
 | Maker | FreeCAD, KiCad, PrusaSlicer |
 | System | RPM Fusion, codecs, AMD video acceleration, firmware updates, Timeshift, Bluetooth, Flathub |
