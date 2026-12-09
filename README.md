@@ -30,6 +30,9 @@ gaming, IT tools, keyboard-driven use and **frequent resets**.
 > New here after a while? Read **[docs/CUSTOMIZING.md](docs/CUSTOMIZING.md)** – it's the
 > "how do I change X again?" cheat sheet.
 
+> **Want real blur, see-through windows and animations?** [hyprforge](https://github.com/Diesumpfeule/hyprforge)
+> is swayforge for Hyprland – same themes, layouts and tools. [Switch with one click](#switch-to-hyprland).
+
 ## Screenshots
 
 <table>
@@ -113,6 +116,26 @@ tweaks and the CS2 translator into one file. After the next reset:
 ```
 
 Tip: commit your exported backup (or `~/.config/swayforge/`) to a private repo too.
+
+### Switch to Hyprland
+
+*Settings → About & updates → Switch to Hyprland* (or `swayforge switch-hyprland`) moves you to
+[hyprforge](https://github.com/Diesumpfeule/hyprforge), swayforge for Hyprland. Needs Fedora 43 or newer.
+
+1. **Inside Sway** (a terminal shows every step, asks for your password): installs Hyprland from the
+   COPR [nett00n/hyprland](https://copr.fedorainfracloud.org/coprs/nett00n/hyprland/) and hyprforge
+   from GitHub. hyprforge takes your settings, own themes, layouts, notes, app selection and the
+   shortcuts, window rules and autostarts from `custom.conf` along; your own Waybar, Rofi, kitty,
+   Alacritty, GTK and zsh files keep your additions. The login screen starts Hyprland from then on.
+   **Nothing is removed in this step** – if anything fails, Sway is untouched.
+2. **At your first Hyprland login** a terminal opens and removes Sway: sway, SwayFX, swaybg, swayidle,
+   swaylock, the Sway configs and the wlr portal. A dry run comes first – if any package that isn't part
+   of Sway would go with them (say, a login screen that runs on Sway), it stops and removes nothing.
+   SDDM's Sway-based greeter is swapped for its Weston one first. Your Sway and swayforge configs are
+   packed into `~/.local/share/hyprforge/backups/sway-and-swayforge-DATE.tar.gz`, then swayforge itself
+   is removed.
+
+Hyprland doesn't start? Pick *Sway* at the login screen – nothing has been removed yet.
 
 ## What you can install
 
@@ -558,6 +581,7 @@ swayforge widgets overview    every workspace big (Super+O)
 swayforge screenshare         check screen sharing (--report writes one file to send)
 swayforge discordshare        Discord screen sharing: pass/fail check (`fix` sets everything up)
 swayforge version / update    installed versions · update both from GitHub
+swayforge switch-hyprland     move to Hyprland/hyprforge (Sway goes after the first Hyprland login)
 swayforge scan [TARGET]       malware scan: downloads | home | drives | PATH
 swayforge audit rootkit|system  rkhunter + chkrootkit / Lynis
 swayforge steam [...]         Steam shader-cache helper (optional add-on steamtune)

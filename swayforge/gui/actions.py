@@ -597,7 +597,11 @@ def about_action(state, verb: str) -> str:
         update.DONE_MARK.unlink(missing_ok=True)
         term(state, update.terminal_command(HOLD))
         return "Updating in a terminal – restart the app when it says it's done"
-    if verb in ("gh_swayforge", "gh_wolfforge"):
+    if verb == "hyprland":
+        from ..render import LAUNCHER
+        term(state, f"{shlex.quote(LAUNCHER)} switch-hyprland --yes; {HOLD}")
+        return "Switching to Hyprland in a terminal – follow it there"
+    if verb in ("gh_swayforge", "gh_wolfforge", "gh_hyprforge"):
         _spawn("xdg-open", update.url(verb[3:]))
         return ""
     if verb == "crash_dir":

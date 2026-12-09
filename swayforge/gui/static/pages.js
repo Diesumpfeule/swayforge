@@ -806,12 +806,19 @@ Studio.page("about", {
     r.append(button("Update from GitHub", "primary", () => api.act("about", { verb: "update" })), button("Check again", "ghost", () => go("about")),
       button("swayforge on GitHub", "ghost", () => api.act("about", { verb: "gh_swayforge" }, true)), button("wolfforge on GitHub", "ghost", () => api.act("about", { verb: "gh_wolfforge" }, true)));
     up.append(list, r, h(`<p class="hint">Update pulls the newest swayforge and wolfforge, installs them and applies your settings again. Your own changes to the source copy are kept in git stash.</p>`));
+    const hy = section("Switch to Hyprland");
+    hy.append(h(`<p class="hint">Moves you to <b>hyprforge</b> – swayforge for Hyprland: real blur and see-through windows, animations, the same themes and layouts. Installs Hyprland (COPR nett00n/hyprland) and hyprforge, takes your settings, themes, layouts, app selection and Sway shortcuts along and points the login screen to Hyprland. Sway and swayforge are removed only after your first successful Hyprland login – after a dry run, with your configs packed into an archive first. Needs Fedora 43 or newer.</p>`));
+    const hr = h(`<div class="btnrow"></div>`);
+    hr.append(button("Switch to Hyprland", "danger", async () => {
+      if (await ask("Install Hyprland + hyprforge now and remove Sway after your first Hyprland login? It runs in a terminal and asks for your password.", "Switch")) api.act("about", { verb: "hyprland" });
+    }), button("hyprforge on GitHub", "ghost", () => api.act("about", { verb: "gh_hyprforge" }, true)));
+    hy.append(hr);
     const cr = section("Crash reports");
     cr.append(d.crashes.length ? h(`<div class="list">${d.crashes.map(c => `<div class="item"><div class="grow"><code>${esc(c.name)}</code><small>${esc(c.last)}</small></div></div>`).join("")}</div>`) : h(`<p class="hint">No crashes recorded.</p>`));
     cr.append(button("Open crash folder", "ghost", () => api.act("about", { verb: "crash_dir" }, true)));
     const ab = section("About");
     ab.append(h(`<p class="lede">swayforge – Fedora Sway installer and settings. wolfforge – LibreWolf overhaul. Proof of concept, written by Claude (Anthropic). Provided as is, without any warranty; use at your own risk. MIT licence.</p>`));
-    view.append(up, cr, ab);
+    view.append(up, hy, cr, ab);
   },
 });
 

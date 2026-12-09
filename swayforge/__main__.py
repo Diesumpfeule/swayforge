@@ -17,6 +17,7 @@
   swayforge steam [...]        Steam shader-cache helper (add-on steamtune: limits, move cache, update window)
   swayforge wipe DEVICE        wipe + format a USB stick / SD card / external SSD (asks first)
   swayforge version / update    installed version · get the newest from GitHub
+  swayforge switch-hyprland    move to Hyprland (hyprforge) – Sway is removed after the first Hyprland login
   swayforge export FILE        back up settings + your tweaks
   swayforge restore FILE       … and bring them back after a reset
 """
@@ -90,6 +91,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("keys", help="shortcut overview (Rofi)")
     sub.add_parser("version", help="installed versions + whether GitHub has newer ones")
     sub.add_parser("update", help="get the newest swayforge + wolfforge from GitHub and apply them")
+    p = sub.add_parser("switch-hyprland", help="move to Hyprland: installs Hyprland + hyprforge (settings come along); "
+                                              "Sway is removed after your first Hyprland login")
+    p.add_argument("--yes", "-y", action="store_true", help="don't ask first")
+    p.add_argument("--finish", action="store_true", help="(inside Hyprland) remove Sway and swayforge")
     p = sub.add_parser("hello", help="animated ASCII greeting, then fastfetch (terminal start)")
     p.add_argument("--anim", choices=["intro", "spin", "donut", "cube", "fire", "video", "off"],
                    help="try another animation (default: the one from Settings)")
@@ -297,6 +302,10 @@ def main(argv: list[str] | None = None) -> int:
             print(update.describe(n, *update.status(n)).replace("[green]", "").replace("[yellow]", "")
                   .replace("[dim]", "").replace("[/]", ""))
         return 0
+
+    if a.cmd == "switch-hyprland":
+        from . import render, switch
+        return switch.finish() if a.finish else switch.prepare(render.LAUNCHER, yes=a.yes)
 
     if a.cmd == "find":
         from . import apps, finder

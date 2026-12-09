@@ -646,6 +646,15 @@ class AboutPanel(Panel):
         yield Static("Update pulls the newest swayforge and wolfforge from GitHub, installs them and applies "
                      "your settings again – your settings, themes and tweaks stay. It runs in a terminal; "
                      "when it worked, this app restarts by itself with the new version.", classes="hint")
+        yield Static("Switch to Hyprland", classes="section")
+        yield Static("Moves you to [b]hyprforge[/] – swayforge for Hyprland: real blur and see-through windows, "
+                     "animations, same themes and layouts. Installs Hyprland (COPR nett00n/hyprland) and hyprforge, "
+                     "takes your settings, themes, layouts, app selection and Sway shortcuts along and points the "
+                     "login screen to Hyprland. Sway and swayforge are removed only after your first successful "
+                     "Hyprland login (after a dry run; configs go into an archive first). Needs Fedora 43+.",
+                     classes="hint")
+        yield Horizontal(Button("Switch to Hyprland", id="ab_hypr", variant="warning"),
+                         Button("hyprforge on GitHub", id="ab_gh_hf"), classes="btnrow")
         yield Static("Crash reports", classes="section")
         yield Static("", id="ab_crashes", classes="hint")
         yield Horizontal(Button("Open newest report", id="ab_crash_open"),
@@ -679,7 +688,7 @@ class AboutPanel(Panel):
         lines = [update.describe(n, *update.status(n)) for n in update.APPS]
         self.app.call_from_thread(self.query_one("#ab_versions", Static).update, "\n".join(lines))
 
-    @on(Button.Pressed, "#ab_update, #ab_check, #ab_gh_sf, #ab_gh_wf, #ab_crash_open, #ab_crash_dir")
+    @on(Button.Pressed, "#ab_update, #ab_check, #ab_gh_sf, #ab_gh_wf, #ab_gh_hf, #ab_hypr, #ab_crash_open, #ab_crash_dir")
     def buttons(self, ev: Button.Pressed) -> None:
         ev.stop()
         bid = ev.button.id
@@ -699,7 +708,12 @@ class AboutPanel(Panel):
             self.refresh_data()
         elif bid == "ab_update":
             self.app.start_update()                                              # type: ignore[attr-defined]
+        elif bid == "ab_hypr":
+            # the terminal shows what happens and asks once (Enter = yes)
+            self.app.spawn_term(f"{render.LAUNCHER} switch-hyprland; {HOLD}")    # type: ignore[attr-defined]
+            self.app.notify("Switch to Hyprland: follow the terminal", timeout=8)
         else:
             import subprocess
-            subprocess.Popen(["xdg-open", update.url("swayforge" if bid == "ab_gh_sf" else "wolfforge")],
+            name = {"ab_gh_sf": "swayforge", "ab_gh_wf": "wolfforge", "ab_gh_hf": "hyprforge"}[bid]
+            subprocess.Popen(["xdg-open", update.url(name)],
                              start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

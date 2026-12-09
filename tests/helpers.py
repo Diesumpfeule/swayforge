@@ -21,7 +21,7 @@ def fresh_home() -> Path:
     import swayforge.paths as p
     importlib.reload(p)
     for name in ("settings", "themes", "render", "screensaver", "livewall", "update", "security", "tools",
-                 "widgets", "gamecfg"):
+                 "widgets", "gamecfg", "switch"):
         mod = sys.modules.get(f"swayforge.{name}")
         if mod:
             importlib.reload(mod)
