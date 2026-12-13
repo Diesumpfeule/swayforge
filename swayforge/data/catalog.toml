@@ -633,6 +633,14 @@ label = "Dev"
   dnf = ["curl", "jq"]
   post = ["bash {app}/extras/opencode/install.sh"]
 
+  [[group.items]]
+  id = "claude-desktop"
+  label = "Claude"
+  desc = "Anthropic's Claude app: chat, Cowork and Claude Code · Anthropic ships Linux only as .deb, so this is the official app repackaged as RPM (claude-desktop-debian project, signed repo, updates with dnf)"
+  default = false
+  pre = ["sudo dnf config-manager addrepo --overwrite --from-repofile=https://pkg.claude-desktop-debian.dev/rpm/claude-desktop-unofficial.repo"]
+  dnf = ["claude-desktop-unofficial"]
+
 [[group]]
 id = "it"
 label = "IT & Security"
