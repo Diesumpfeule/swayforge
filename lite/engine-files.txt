@@ -1,0 +1,20 @@
+# Parts of swayforge/ that swayforge lite ships (install.sh copies them; tests/test_lite.py checks that
+# lite runs with nothing else). Themes, layouts and templates are the very same as the full version's.
+__init__.py
+paths.py
+settings.py
+tomlw.py
+fsutil.py
+system.py
+themes.py
+layouts.py
+ascii.py
+art_svg.py
+livewall.py
+cyberdeck.py
+importer.py
+render.py
+tools.py
+templates/
+data/themes/
+data/art/

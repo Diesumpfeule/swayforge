@@ -15,6 +15,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from dataclasses import dataclass, field
@@ -30,7 +31,7 @@ from .system import SysInfo, detect, have, run
 
 MARK = "swayforge generated"   # present in every file swayforge fully owns
 OLD_MARKS = ("swayforge generiert",)
-LAUNCHER = str(paths.HOME / ".local/bin/swayforge")
+LAUNCHER = str(paths.HOME / ".local/bin" / ("swayforge-lite" if paths.LITE else "swayforge"))
 MANIFEST = paths.GEN_DIR / "manifest.json"
 
 # Nerd Font icons
@@ -224,7 +225,7 @@ class Ctx:
             "{settings_page}": settings_cmd(self.s, "@@").replace("@@", ""),
             "{settings}": settings_cmd(self.s), "{sf}": LAUNCHER,
         }
-        for _aid, label, key, cmd in settings.keybinds(self.s):
+        for _aid, label, key, cmd in settings.keybinds(self.s, lite=paths.LITE):
             if not key.strip():
                 continue
             for k, v in repl.items():
@@ -246,13 +247,13 @@ class Ctx:
             hx=hx, rgba=rgba, mix=mix, ua=self._ua, uhex=self._uhex, on=self._on, ui=self._ui(), mark=MARK, cs2_watcher=cs2_watcher(),
             layout=self.layout.id, bv=bevel(self.c), user=os.environ.get("USER", "user"), font=self.s["theme"]["font"],
             art=asc.art(self.art_name), banner=asc.banner, extras=art_svg.extras(),
-            ext_shell=external_shell(self.s),
+            ext_shell=external_shell(self.s), lite=paths.LITE,
         )
 
 
 def external_shell(s: dict) -> str:
     """Command of the desktop shell that replaces swayforge's bar + notifications, or '' for swayforge's own."""
-    if s["general"].get("shell", "swayforge") != "noctalia":
+    if paths.LITE or s["general"].get("shell", "swayforge") != "noctalia":
         return ""
     return "noctalia" if have("noctalia") or not have("noctalia-shell") else "noctalia-shell"
 
@@ -283,6 +284,7 @@ def tpl(name: str, d: dict) -> str:
 # ── Waybar ───────────────────────────────────────────────────────────
 def waybar_config(ctx: Ctx) -> dict:
     s, si, b, lay = ctx.s, ctx.si, ctx.s["bar"], ctx.layout.id
+    lite = paths.LITE                                   # no btop, gaming mode or settings pages there
     mine = layouts.custom(b["layout"])                  # your own layout from the maker (or None)
     text_only = mine["text_mode"] == "text" if mine else lay == "wired"
     icons_only = mine["text_mode"] == "icons" if mine else lay == "sidebar"
@@ -309,10 +311,10 @@ def waybar_config(ctx: Ctx) -> dict:
         return f(icon, value, "net")
 
     wanted = [
-        ("media", "mpris", True), ("gamemode", "custom/gamemode", True),
+        ("media", "mpris", True), ("gamemode", "custom/gamemode", not lite),
         ("cpu", "cpu", True), ("gpu", "custom/gpu", bool(si.gpu_busy)),
         ("memory", "memory", True), ("temperature", "temperature", True),
-        ("taskmanager", "custom/taskmanager", True), ("network", "network", b.get("network") != "off"),
+        ("taskmanager", "custom/taskmanager", not lite), ("network", "network", b.get("network") != "off"),
         ("bluetooth", "bluetooth", si.bluetooth), ("audio", "pulseaudio", True),
         ("mic", "pulseaudio#mic", True), ("backlight", "backlight", si.laptop),
         ("battery", "battery", si.laptop), ("idle_inhibitor", "idle_inhibitor", True),
@@ -374,8 +376,8 @@ def waybar_config(ctx: Ctx) -> dict:
         "actions": {"on-scroll-up": "shift_up", "on-scroll-down": "shift_down", "on-click-right": "mode"},
     }
 
-    temp = {"critical-threshold": 85, "format": f(I["temp"], "{temperatureC}°C", "tmp"),
-            "interval": 5, "on-click": btop_cmd(s)}
+    btop = {} if lite else {"on-click": btop_cmd(s)}
+    temp = {"critical-threshold": 85, "format": f(I["temp"], "{temperatureC}°C", "tmp"), "interval": 5} | btop
     if si.hwmon_cpu:
         temp |= {"hwmon-path-abs": si.hwmon_cpu, "input-filename": "temp1_input"}
 
@@ -394,9 +396,9 @@ def waybar_config(ctx: Ctx) -> dict:
         "sway/window": {"max-length": 50, "icon": False,
                         "format": "▸ {}" if metal else "{}" if not text_only else ":: {}"},
         "clock": clock,
-        "cpu": {"format": f(I["cpu"], "{usage}%", "cpu"), "interval": 3, "on-click": btop_cmd(s)},
-        "memory": {"format": f(I["mem"], "{percentage}%", "mem"), "interval": 5, "on-click": btop_cmd(s),
-                   "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used"},
+        "cpu": {"format": f(I["cpu"], "{usage}%", "cpu"), "interval": 3} | btop,
+        "memory": {"format": f(I["mem"], "{percentage}%", "mem"), "interval": 5,
+                   "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used"} | btop,
         "temperature": temp,
         "custom/taskmanager": {"format": "[top]" if text_only else I["tasks"],
                                "tooltip-format": "Task manager (btop)", "on-click": btop_cmd(s)},
@@ -407,7 +409,7 @@ def waybar_config(ctx: Ctx) -> dict:
             "format-wifi": net_fmt(I["wifi"], "{essid}"), "format-ethernet": net_fmt(I["eth"], "{ipaddr}"),
             "format-disconnected": net_fmt(I["offline"], "offline"), "interval": 5,
             "tooltip-format": "{ifname}: {ipaddr}/{cidr}\n↓ {bandwidthDownBytes}  ↑ {bandwidthUpBytes}",
-            "on-click": settings_cmd(s, "network"),
+            "on-click": "nm-connection-editor" if lite else settings_cmd(s, "network"),
             "on-click-right": terminal_cmd(s, "nmtui", "nmtui"),
         },
         "bluetooth": {"format": "[bt]" if text_only else I["bt"],
@@ -416,11 +418,12 @@ def waybar_config(ctx: Ctx) -> dict:
                       "format-disabled": "[bt off]" if text_only else I["bt_off"],
                       "tooltip-format-connected": "{device_enumerate}",
                       "tooltip-format-enumerate-connected": "{device_alias}",
-                      "on-click": settings_cmd(s, "bluetooth"), "on-click-right": "blueman-manager"},
+                      "on-click": "blueman-manager" if lite else settings_cmd(s, "bluetooth"),
+                      "on-click-right": "blueman-manager"},
         "pulseaudio": {"format": f("{icon}", "{volume}%", "vol"),
                        "format-muted": f(I["mute"], "muted", "vol"),
                        "format-icons": {"headphone": I["head"], "default": I["vol"]},
-                       "scroll-step": 5, "on-click": settings_cmd(s, "audio"),
+                       "scroll-step": 5, "on-click": "pavucontrol" if lite else settings_cmd(s, "audio"),
                        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
                        "on-click-middle": "pavucontrol"},
         "pulseaudio#mic": {"format": "{format_source}",
@@ -428,8 +431,11 @@ def waybar_config(ctx: Ctx) -> dict:
                            "format-source-muted": "[mic off]" if text_only else I["mic_off"],
                            "tooltip-format": "Microphone: {source_volume}% – click to mute",
                            "on-click": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
-                           "on-scroll-up": f"{LAUNCHER} mic up",       # remembered (Settings → Audio)
-                           "on-scroll-down": f"{LAUNCHER} mic down"},
+                           # full: the level is remembered (Settings → Audio); lite: plain wpctl
+                           "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SOURCE@ 5%+" if lite
+                           else f"{LAUNCHER} mic up",
+                           "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-" if lite
+                           else f"{LAUNCHER} mic down"},
         "backlight": {"format": f(I["light"], "{percent}%", "lit"),
                       "on-scroll-up": "brightnessctl set 5%+", "on-scroll-down": "brightnessctl set 5%-"},
         "battery": {"states": {"warning": 25, "critical": 12},
@@ -448,6 +454,9 @@ def waybar_config(ctx: Ctx) -> dict:
                          "tooltip-format": "Power menu",
                          "on-click": f"{LAUNCHER} power"},
     }
+    if lite:                                            # helpers only the full version has
+        for k in ("custom/gamemode", "custom/taskmanager"):
+            cfg.pop(k)
     if cathedral:
         for k, v in orn_mods.items():
             cfg[k] = {"format": f"<span color='{ctx.c['accent']}'>{v}</span>", "tooltip": False}
@@ -466,8 +475,8 @@ def waybar_config(ctx: Ctx) -> dict:
         cfg["height"] = (max(b["height"], 56) if lay == "touch"
                          else b["height"] + {"win7": 6, "winxp": 2, "win11": 10, "metalheart": 6}.get(lay, 0))
     if si.gpu_busy:
-        cfg["custom/gpu"] = {"exec": f"cat {si.gpu_busy}", "interval": 3, "on-click": btop_cmd(s),
-                             "format": f(I["gpu"], "{}%", "gpu"), "tooltip-format": "GPU load"}
+        cfg["custom/gpu"] = {"exec": f"cat {si.gpu_busy}", "interval": 3,
+                             "format": f(I["gpu"], "{}%", "gpu"), "tooltip-format": "GPU load"} | btop
     if mine:
         _apply_custom(cfg, mine, ctx, status, text_only)
         return cfg
@@ -492,7 +501,8 @@ def waybar_config(ctx: Ctx) -> dict:
 def _apply_custom(cfg: dict, mine: dict, ctx: "Ctx", status: list[str], text_only: bool) -> None:
     """Your own layout: arrangement, position, size and workspace style on top of the base look."""
     b, si = ctx.s["bar"], ctx.si
-    ok = {"gpu": bool(si.gpu_busy), "battery": si.laptop, "backlight": si.laptop, "bluetooth": si.bluetooth}
+    ok = {"gpu": bool(si.gpu_busy), "battery": si.laptop, "backlight": si.laptop, "bluetooth": si.bluetooth,
+          "gamemode": not paths.LITE, "taskmanager": not paths.LITE}
     for zone in ("left", "center", "right"):
         cfg[f"modules-{zone}"] = [layouts.MODULES[m][0] for m in mine[zone] if ok.get(m, True)]
     cfg.pop("group/status", None)
@@ -891,7 +901,9 @@ def wallpaper(ctx: Ctx, w: Writer) -> None:
         return
     if wp not in ("", "theme"):
         p = Path(os.path.expanduser(wp))
-        if p.is_file() and livewall.is_video(p):
+        if p.is_file() and livewall.is_video(p) and paths.LITE:
+            w.res.notes.append("Animated wallpapers need full swayforge – using the theme wallpaper")
+        elif p.is_file() and livewall.is_video(p):
             ctx.wallpaper_kind, ctx.wallpaper_path = "video", str(p)
             script = (f"#!/bin/sh\n# {MARK} – starts the animated wallpaper (mpvpaper) unless it already plays\n"
                       f"command -v mpvpaper >/dev/null || exit 0\n"
@@ -901,10 +913,11 @@ def wallpaper(ctx: Ctx, w: Writer) -> None:
                       f"pgrep -f '[l]ivewall guard' >/dev/null || nohup {LAUNCHER} livewall guard >/dev/null 2>&1 &\n")
             w.owned(paths.GEN_DIR / "livewall.sh", script)
             return
-        if p.is_file():
+        elif p.is_file():
             ctx.wallpaper_kind, ctx.wallpaper_path = "image", str(p)
             return
-        w.res.notes.append(f"Wallpaper {p} not found – using the theme wallpaper")
+        else:
+            w.res.notes.append(f"Wallpaper {p} not found – using the theme wallpaper")
     svg = paths.GEN_DIR / "wallpaper.svg"
     # the rendered picture lives in the wallpaper folder (visible, pickable, yours to keep),
     # one file per theme; only the SVG source stays in the generated folder
@@ -982,8 +995,8 @@ and the login screen.
 
 
 def render_all(s: dict | None = None, dry: bool = False, si: SysInfo | None = None) -> Result:
-    from . import boot                      # avoid import cycle
     from .cyberdeck import effective
+    lite = paths.LITE                       # lite: theme + layout files only (see paths.LITE)
     s = effective(settings.tidy(s) if s else settings.load())   # cyberdeck mode works on a copy of yours
     paths.ensure_dirs()
     ctx = make_ctx(s, si)
@@ -1015,9 +1028,10 @@ def render_all(s: dict | None = None, dry: bool = False, si: SysInfo | None = No
     w.owned(C / "environment.d/90-swayforge.conf", environment(ctx, shell=False))
 
     # Screen sharing (Discord/Vesktop, browsers, OBS): portal routing for Sway
-    from .discordshare import PORTALS_CONF
-    w.owned(C / "xdg-desktop-portal/sway-portals.conf", PORTALS_CONF)
-    w.owned(C / "xdg-desktop-portal-wlr/config", portal_wlr_config(ctx))
+    if not lite:
+        from .discordshare import PORTALS_CONF
+        w.owned(C / "xdg-desktop-portal/sway-portals.conf", PORTALS_CONF)
+        w.owned(C / "xdg-desktop-portal-wlr/config", portal_wlr_config(ctx))
 
     # Waybar: generated base + your config that includes it (your values win)
     w.owned(C / "waybar/swayforge.jsonc",
@@ -1054,47 +1068,54 @@ def render_all(s: dict | None = None, dry: bool = False, si: SysInfo | None = No
            '[general]\nimport = ["~/.config/alacritty/swayforge.toml"]\n\n# Your own Alacritty settings below.\n',
            "swayforge.toml")
 
-    # swayforge app (graphical settings) in the app launcher
-    w.owned(paths.XDG_DATA / "applications/swayforge-app.desktop",
-            f"# {MARK}\n[Desktop Entry]\nType=Application\nName=swayforge app\n"
-            "Comment=All swayforge settings with live previews of themes and layouts\n"
-            f"Exec={LAUNCHER} gui\nIcon=preferences-desktop-theme\nTerminal=false\n"
-            "Categories=Settings;DesktopSettings;\nStartupWMClass=swayforge-app\n")
-    old_entry = paths.XDG_DATA / "applications/swayforge-studio.desktop"      # the app's earlier name
-    if not dry and old_entry.exists() and has_mark(old_entry.read_text(errors="replace")):
-        old_entry.unlink()
+    if lite:
+        w.owned(paths.XDG_DATA / "applications/swayforge-lite.desktop",
+                f"# {MARK}\n[Desktop Entry]\nType=Application\nName=swayforge lite\n"
+                "Comment=Themes and layouts for Sway\n"
+                f"Exec={settings_cmd(s)}\nIcon=preferences-desktop-theme\nTerminal=false\n"
+                "Categories=Settings;DesktopSettings;\n")
+    else:                                   # the full version's app and terminal helpers
+        # swayforge app (graphical settings) in the app launcher
+        w.owned(paths.XDG_DATA / "applications/swayforge-app.desktop",
+                f"# {MARK}\n[Desktop Entry]\nType=Application\nName=swayforge app\n"
+                "Comment=All swayforge settings with live previews of themes and layouts\n"
+                f"Exec={LAUNCHER} gui\nIcon=preferences-desktop-theme\nTerminal=false\n"
+                "Categories=Settings;DesktopSettings;\nStartupWMClass=swayforge-app\n")
+        old_entry = paths.XDG_DATA / "applications/swayforge-studio.desktop"      # the app's earlier name
+        if not dry and old_entry.exists() and has_mark(old_entry.read_text(errors="replace")):
+            old_entry.unlink()
 
-    # Your terminal for other apps: Thunar "Open Terminal Here", text files that open in a
-    # terminal editor (GLib/gio asks xdg-terminal-exec), anything that uses exo-open
-    term = s["general"]["terminal"]
-    desktop_id = {"alacritty": "Alacritty.desktop"}.get(term, f"{term}.desktop")
-    w.owned(C / "xdg-terminals.list", f"# {MARK} – your terminal for apps that need one\n{desktop_id}\n")
-    # exo (Thunar "Open Terminal Here") only uses a helper whose X-XFCE-Binaries exist – without that
-    # line it reports "could not find fallback terminal emulator"
-    run_cmd = '%B -e sh -c "%s"' if term == "alacritty" else '%B sh -c "%s"'
-    w.owned(paths.XDG_DATA / "xfce4/helpers/swayforge-terminal.desktop",
-            f"# {MARK}\n[Desktop Entry]\nNoDisplay=true\nVersion=1.0\nEncoding=UTF-8\nType=X-XFCE-Helper\n"
-            f"X-XFCE-Category=TerminalEmulator\nName={term}\nIcon={term}\n"
-            f"X-XFCE-Binaries={term};\nX-XFCE-Commands=%B\nX-XFCE-CommandsWithParameter={run_cmd}\n")
-    # GLib (text files that open in nvim, any Terminal=true app) asks xdg-terminal-exec first
-    shim = paths.HOME / ".local/bin/xdg-terminal-exec"
-    if not dry and not shutil.which("xdg-terminal-exec", path="/usr/bin:/usr/local/bin") and (
-            not shim.exists() or has_mark(shim.read_text(errors="replace"))):
-        shim.parent.mkdir(parents=True, exist_ok=True)
-        flag = "-e " if term == "alacritty" else ""
-        shim.write_text(f"#!/bin/sh\n# {MARK} – opens a command in your terminal ({term})\n"
-                        f'[ "$1" = "-e" ] && shift\n[ $# -eq 0 ] && exec {term}\nexec {term} {flag}"$@"\n')
-        shim.chmod(0o755)
-    helpers = C / "xfce4/helpers.rc"
-    old = helpers.read_text(errors="replace") if helpers.exists() else ""
-    # keep a choice you made in Thunar – unless it points at a terminal that isn't installed
-    chosen = re.search(r"^TerminalEmulator=(.*)$", old, re.M)
-    usable = chosen and exo_helper_ok(chosen.group(1).strip())
-    if not usable and not dry:
-        helpers.parent.mkdir(parents=True, exist_ok=True)
-        rest = re.sub(r"^TerminalEmulator=.*\n?", "", old, flags=re.M)
-        helpers.write_text(rest + ("" if not rest or rest.endswith("\n") else "\n")
-                           + "TerminalEmulator=swayforge-terminal\n")
+        # Your terminal for other apps: Thunar "Open Terminal Here", text files that open in a
+        # terminal editor (GLib/gio asks xdg-terminal-exec), anything that uses exo-open
+        term = s["general"]["terminal"]
+        desktop_id = {"alacritty": "Alacritty.desktop"}.get(term, f"{term}.desktop")
+        w.owned(C / "xdg-terminals.list", f"# {MARK} – your terminal for apps that need one\n{desktop_id}\n")
+        # exo (Thunar "Open Terminal Here") only uses a helper whose X-XFCE-Binaries exist – without that
+        # line it reports "could not find fallback terminal emulator"
+        run_cmd = '%B -e sh -c "%s"' if term == "alacritty" else '%B sh -c "%s"'
+        w.owned(paths.XDG_DATA / "xfce4/helpers/swayforge-terminal.desktop",
+                f"# {MARK}\n[Desktop Entry]\nNoDisplay=true\nVersion=1.0\nEncoding=UTF-8\nType=X-XFCE-Helper\n"
+                f"X-XFCE-Category=TerminalEmulator\nName={term}\nIcon={term}\n"
+                f"X-XFCE-Binaries={term};\nX-XFCE-Commands=%B\nX-XFCE-CommandsWithParameter={run_cmd}\n")
+        # GLib (text files that open in nvim, any Terminal=true app) asks xdg-terminal-exec first
+        shim = paths.HOME / ".local/bin/xdg-terminal-exec"
+        if not dry and not shutil.which("xdg-terminal-exec", path="/usr/bin:/usr/local/bin") and (
+                not shim.exists() or has_mark(shim.read_text(errors="replace"))):
+            shim.parent.mkdir(parents=True, exist_ok=True)
+            flag = "-e " if term == "alacritty" else ""
+            shim.write_text(f"#!/bin/sh\n# {MARK} – opens a command in your terminal ({term})\n"
+                            f'[ "$1" = "-e" ] && shift\n[ $# -eq 0 ] && exec {term}\nexec {term} {flag}"$@"\n')
+            shim.chmod(0o755)
+        helpers = C / "xfce4/helpers.rc"
+        old = helpers.read_text(errors="replace") if helpers.exists() else ""
+        # keep a choice you made in Thunar – unless it points at a terminal that isn't installed
+        chosen = re.search(r"^TerminalEmulator=(.*)$", old, re.M)
+        usable = chosen and exo_helper_ok(chosen.group(1).strip())
+        if not usable and not dry:
+            helpers.parent.mkdir(parents=True, exist_ok=True)
+            rest = re.sub(r"^TerminalEmulator=.*\n?", "", old, flags=re.M)
+            helpers.write_text(rest + ("" if not rest or rest.endswith("\n") else "\n")
+                               + "TerminalEmulator=swayforge-terminal\n")
 
     # Shell + prompt + fastfetch
     w.owned(paths.GEN_DIR / "zshrc.zsh", tpl("zsh.j2", d))
@@ -1127,32 +1148,34 @@ def render_all(s: dict | None = None, dry: bool = False, si: SysInfo | None = No
         w.stub(C / v / "gtk.css", '@import url("swayforge.css");\n\n/* Your own GTK rules below. */\n',
                "swayforge.css")
 
-    # Discord (Vesktop / Vencord / BetterDiscord) – only where such a client has been started once
-    discord_css = tpl("discord.theme.css.j2", d)
-    for folder, client in discord_theme_dirs():
-        w.owned(folder / "swayforge.theme.css", discord_css)
-        if not dry:
-            enable_discord_theme(client)
-
-    # btop, MangoHud, cava
-    w.owned(C / "btop/themes/swayforge.theme", tpl("btop.j2", d))
-    btop_conf = C / "btop/btop.conf"
-    if btop_conf.exists():
-        txt = btop_conf.read_text()
-        if 'color_theme = "swayforge"' not in txt:
-            lines = [l for l in txt.splitlines() if not l.startswith("color_theme")]
+    if not lite:                            # Discord, btop, MangoHud, cava, boot screen, CS2
+        # Discord (Vesktop / Vencord / BetterDiscord) – only where such a client has been started once
+        discord_css = tpl("discord.theme.css.j2", d)
+        for folder, client in discord_theme_dirs():
+            w.owned(folder / "swayforge.theme.css", discord_css)
             if not dry:
-                btop_conf.write_text("\n".join(lines + ['color_theme = "swayforge"']) + "\n")
-    elif not dry:
-        btop_conf.parent.mkdir(parents=True, exist_ok=True)
-        btop_conf.write_text('color_theme = "swayforge"\ntheme_background = False\nvim_keys = True\n'
-                             'rounded_corners = False\n')
-    w.owned(C / "MangoHud/MangoHud.conf", mangohud(ctx))
-    w.owned(C / "cava/config", cava(ctx))
+                enable_discord_theme(client)
 
-    # Boot screen + login (only prepared here; applying needs sudo → `swayforge boot apply`)
-    boot.prepare(ctx, w)
-    cs2_theme(ctx, dry)
+        # btop, MangoHud, cava
+        w.owned(C / "btop/themes/swayforge.theme", tpl("btop.j2", d))
+        btop_conf = C / "btop/btop.conf"
+        if btop_conf.exists():
+            txt = btop_conf.read_text()
+            if 'color_theme = "swayforge"' not in txt:
+                lines = [l for l in txt.splitlines() if not l.startswith("color_theme")]
+                if not dry:
+                    btop_conf.write_text("\n".join(lines + ['color_theme = "swayforge"']) + "\n")
+        elif not dry:
+            btop_conf.parent.mkdir(parents=True, exist_ok=True)
+            btop_conf.write_text('color_theme = "swayforge"\ntheme_background = False\nvim_keys = True\n'
+                                 'rounded_corners = False\n')
+        w.owned(C / "MangoHud/MangoHud.conf", mangohud(ctx))
+        w.owned(C / "cava/config", cava(ctx))
+
+        # Boot screen + login (only prepared here; applying needs sudo → `swayforge boot apply`)
+        from . import boot                      # avoid import cycle
+        boot.prepare(ctx, w)
+        cs2_theme(ctx, dry)
 
     w.save_manifest()
     if w.res.detached:
@@ -1380,6 +1403,9 @@ def _step(name: str, fn, *args) -> None:
     try:
         fn(*args)
     except Exception as e:                       # noqa: BLE001 – keep the session going
+        if paths.LITE:
+            print(f"session: {name} failed: {type(e).__name__}: {e}", file=sys.stderr)
+            return
         from . import screensaver
         screensaver.log(f"session: {name} failed: {type(e).__name__}: {e}")
 
@@ -1427,6 +1453,10 @@ def session(s: dict | None = None) -> None:
     """Runs at Sway start and after every change. Idle/lock/screensaver come first – nothing that
     follows (GTK settings, portals, sounds) may keep them from starting."""
     s = s or settings.load()
+    if paths.LITE:                     # lite: lock/idle and GTK only
+        _step("swayidle", restart_idle, s)
+        _step("gtk", set_gtk, make_ctx(s))
+        return
     # SwayFX installed/removed since the last render? Then adapt the config.
     conf = paths.XDG_CONFIG / "sway/config"
     if conf.exists() and has_mark(txt := conf.read_text()) and (("SwayFX effects" in txt) != detect().swayfx):
@@ -1465,7 +1495,7 @@ def set_primary_output(s: dict) -> None:
 def idle_args(s: dict) -> list[str]:
     p = s["power"]
     args = ["-w"]
-    if p["lock_after"] > 0 and p.get("screensaver", "off") != "off":
+    if p["lock_after"] > 0 and p.get("screensaver", "off") != "off" and not paths.LITE:
         # the saver stands in for the lock: it starts at "lock after", the first input locks and closes it
         args += ["timeout", str(p["lock_after"] * 60), f"{LAUNCHER} screensaver start",
                  "resume", f"{LAUNCHER} screensaver wake"]
@@ -1484,7 +1514,7 @@ def idle_args(s: dict) -> list[str]:
 def restart_idle(s: dict) -> None:
     if not (os.environ.get("SWAYSOCK") and have("swayidle")):
         return
-    if (paths.GEN_DIR / "gamemode").exists():
+    if not paths.LITE and (paths.GEN_DIR / "gamemode").exists():
         from . import screensaver
         screensaver.log("swayidle not started: gaming mode is on")
         return                              # no locking in gaming mode
@@ -1492,13 +1522,18 @@ def restart_idle(s: dict) -> None:
     args = idle_args(s)
     subprocess.Popen(["swayidle", *args], stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL, start_new_session=True)
-    from . import screensaver
-    screensaver.log("swayidle started: " + " ".join(args))
+    if not paths.LITE:
+        from . import screensaver
+        screensaver.log("swayidle started: " + " ".join(args))
 
 
 def apply(s: dict | None = None, live: bool = True, note: str = "") -> Result:
     s = s or settings.load()
     res = render_all(s)
+    if paths.LITE:                                   # no undo history, browser theme or scan timer
+        if live and not res.errors:
+            res.notes += [f"reloaded: {x}" for x in reload(s)]
+        return res
     if not res.errors:
         try:                                         # keep this version for Undo (never blocks applying)
             from . import history

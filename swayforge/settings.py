@@ -428,7 +428,24 @@ def set_(s: dict, path: str, value) -> None:
     cur[parts[-1]] = value
 
 
-def keybinds(s: dict) -> list[tuple[str, str, str, str]]:
+# swayforge lite: shortcuts of the full version that need its helpers are left out (None) or done
+# with plain tools instead
+LITE_KEYS: dict[str, str | None] = {
+    "studio": None, "clipboard": None, "keys": None, "ws_overview": None, "notif_history": None,
+    "taskmanager": None, "gamemode": None, "audio": None, "network": None, "shot_edit": None,
+    "shot_area": "exec grim -g \"$(slurp -d)\" - | wl-copy && notify-send -t 2500 Screenshot 'Copied to the clipboard'",
+    "shot_full": "exec grim - | wl-copy && notify-send -t 2500 Screenshot 'Copied to the clipboard'",
+}
+
+
+def keybinds(s: dict, lite: bool = False) -> list[tuple[str, str, str, str]]:
     """(id, label, key, command) with user overrides."""
     over = s.get("keys", {})
-    return [(aid, label, over.get(aid, key), cmd) for aid, label, key, cmd in KEY_ACTIONS]
+    out = []
+    for aid, label, key, cmd in KEY_ACTIONS:
+        if lite and aid in LITE_KEYS:
+            if LITE_KEYS[aid] is None:
+                continue
+            cmd = LITE_KEYS[aid]
+        out.append((aid, label, over.get(aid, key), cmd))
+    return out

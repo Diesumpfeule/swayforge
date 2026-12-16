@@ -30,6 +30,9 @@ gaming, IT tools, keyboard-driven use and **frequent resets**.
 > New here after a while? Read **[docs/CUSTOMIZING.md](docs/CUSTOMIZING.md)** – it's the
 > "how do I change X again?" cheat sheet.
 
+> **Only want the looks?** [swayforge lite](lite/README.md) is just the themes and layouts – a small
+> terminal app, no app catalogue, widgets or background helpers. Same themes, same layouts.
+
 > **Want real blur, see-through windows and animations?** [hyprforge](https://github.com/Diesumpfeule/hyprforge)
 > is swayforge for Hyprland – same themes, layouts and tools. [Switch with one click](#switch-to-hyprland).
 
@@ -601,6 +604,7 @@ install.sh                 entry point after a reset
 docs/CUSTOMIZING.md        how to change things (start here)
 extras/cs2/                CS2 chat translator + watcher (auto-starts with CS2)
 extras/opencode/           opencode installer + home-server (Ollama) setup script
+lite/                      swayforge lite: just themes + layouts (own installer and small app, see lite/README.md)
 swayforge/
   data/catalog.toml        everything the installer can install
   data/themes/*.toml       colour themes

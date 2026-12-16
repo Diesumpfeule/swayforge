@@ -21,10 +21,10 @@ jobs:
       - run: pip install jinja2 pillow textual numpy
       - name: syntax
         run: |
-          python -m compileall -q swayforge tests
-          bash -n install.sh
+          python -m compileall -q swayforge tests lite
+          bash -n install.sh lite/install.sh lite/uninstall.sh
           for f in swayforge/gui/static/*.js; do node --check "$f"; done
       - name: lint (undefined names, unused imports)
-        run: python tests/lint.py swayforge tests extras
+        run: python tests/lint.py swayforge tests extras lite
       - name: unit tests
         run: python -m unittest discover -s tests -v

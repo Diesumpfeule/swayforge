@@ -142,16 +142,29 @@ bindsym $mod+{{ n % 10 }} workspace number {{ n }}
 bindsym $mod+Shift+{{ n % 10 }} move container to workspace number {{ n }}
 {% endfor %}
 
+{% if lite %}
+# Media, volume and brightness keys (work while locked too)
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+{% else %}
 # Media, volume and brightness keys with on-screen display (work while locked too)
 bindsym --locked XF86AudioRaiseVolume exec {{ sf }} osd volume +5
 bindsym --locked XF86AudioLowerVolume exec {{ sf }} osd volume -5
 bindsym --locked XF86AudioMute exec {{ sf }} osd volume mute
 bindsym --locked XF86AudioMicMute exec {{ sf }} osd mic mute
+{% endif %}
 bindsym --locked XF86AudioPlay exec playerctl play-pause
 bindsym --locked XF86AudioNext exec playerctl next
 bindsym --locked XF86AudioPrev exec playerctl previous
+{% if lite %}
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+{% else %}
 bindsym --locked XF86MonBrightnessUp exec {{ sf }} osd brightness +5
 bindsym --locked XF86MonBrightnessDown exec {{ sf }} osd brightness -5
+{% endif %}
 
 mode "resize" {
     bindsym h resize shrink width 30px
@@ -209,20 +222,21 @@ exec lxqt-policykit-agent
 {% if not ext_shell %}
 exec_always sh -c 'pgrep -x mako >/dev/null || exec mako'
 {% endif %}
-{% if s.sound.enabled and s.sound.login %}
+{% if s.sound.enabled and s.sound.login and not lite %}
 exec sh -c 'sleep 2; pw-play "$HOME/.local/share/sounds/swayforge/stereo/desktop-login.wav"'
 {% endif %}
 exec nm-applet --indicator
 {% if si.bluetooth %}
 exec blueman-applet
 {% endif %}
-{% if s.clipboard.enabled %}
+{% if s.clipboard.enabled and not lite %}
 # clipboard history (Super+V) – trims itself by count and age, see Settings → Clipboard
 # (helpers below only start when they aren't running yet – a reload doesn't restart them)
 exec_always sh -c 'pkill -f "[w]l-paste --type .* --watch .*cliphist"; pgrep -f "m [s]wayforge clip watch" >/dev/null || exec {{ sf }} clip watch'
 {% endif %}
 exec_always {{ sf }} session
-{% if s.audio.keep_mic %}
+{% if lite %}
+{% elif s.audio.keep_mic %}
 # microphone level stays where you set it (Settings → Audio)
 exec_always sh -c 'pgrep -f "m [s]wayforge mic keep" >/dev/null || exec {{ sf }} mic keep'
 {% else %}
@@ -234,17 +248,19 @@ exec_always sh -c 'pkill -x waybar; pkill -x mako; sleep 1; pgrep -x noctalia >/
 {% else %}
 exec_always sh -c 'pkill -x waybar; exec waybar'
 {% endif %}
-{% if s.power.nightlight %}
+{% if lite %}
+{% elif s.power.nightlight %}
 exec_always sh -c 'pgrep -af "^gammastep" | grep -qF -- "-l {{ s.power.location }} -t 6500:{{ s.power.nightlight_temp }}" && exit 0; pkill -x gammastep; exec gammastep -l {{ s.power.location }} -t 6500:{{ s.power.nightlight_temp }}'
 {% else %}
 exec_always pkill -x gammastep
 {% endif %}
-{% if s.widgets.enabled %}
+{% if lite %}
+{% elif s.widgets.enabled %}
 exec_always sh -c 'pgrep -f "m [s]wayforge widgets run" >/dev/null || exec {{ sf }} widgets run'
 {% else %}
 exec_always pkill -f "m [s]wayforge widgets run"
 {% endif %}
-{% if cs2_watcher %}
+{% if cs2_watcher and not lite %}
 exec_always {{ cs2_watcher }}
 # CS2 write-back box (needs the launch option -netconport 2121)
 bindsym $mod+Ctrl+t exec ~/.local/bin/cs2translate --write

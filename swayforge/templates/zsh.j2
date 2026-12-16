@@ -55,7 +55,7 @@ alias ...='cd ../..'
 alias update='sudo dnf upgrade --refresh -y && flatpak update -y'
 alias install='sudo dnf install'
 alias search='dnf search'
-alias sf='swayforge'
+alias sf='{{ "swayforge-lite" if lite else "swayforge" }}'
 {% endif %}
 {% if s.shell.autosuggestions %}
 
@@ -83,7 +83,7 @@ PROMPT='%F{{ "{" }}{{ c.accent }}{{ "}" }}%~%f %F{{ "{" }}{{ c.green }}{{ "}" }}
 {% endif %}
 {% if s.shell.fastfetch_on_start %}
 
-{% if s.theme.animate or s.shell.fetch_anim not in ("intro", "off") %}
+{% if not lite and (s.theme.animate or s.shell.fetch_anim not in ("intro", "off")) %}
 [[ -o interactive ]] && (( $+commands[fastfetch] )) && { {{ sf }} hello 2>/dev/null || fastfetch }
 {% else %}
 [[ -o interactive ]] && (( $+commands[fastfetch] )) && fastfetch

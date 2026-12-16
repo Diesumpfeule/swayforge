@@ -9,6 +9,9 @@ DATA = PKG / "data"
 TEMPLATES = PKG / "templates"
 
 HOME = Path.home()
+# swayforge lite (lite/ in the repo): only themes and layouts – no app catalogue, widgets, sounds or
+# other helpers. Its launcher sets this; the engine then leaves out everything lite doesn't ship.
+LITE = os.environ.get("SWAYFORGE_EDITION") == "lite"
 XDG_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config")
 XDG_DATA = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share")
 
